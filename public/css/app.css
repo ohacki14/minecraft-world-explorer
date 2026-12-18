@@ -1,0 +1,144 @@
+body {
+    background-color: #15191e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.explorer-navbar {
+    background-color: #20262d;
+    border-bottom: 3px solid #6c9945;
+    min-height: 65px;
+}
+
+.explorer-footer {
+    background-color: #20262d;
+    border-top: 1px solid #343c46;
+    color: #a0aab5;
+}
+
+.world-card {
+    background-color: #20262d;
+    border: 1px solid #3b4652;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.world-card:hover {
+    border-color: #78a9dc;
+    box-shadow: 0 0 18px rgba(120, 169, 220, 0.12);
+}
+
+.world-icon {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 2px solid #495563;
+    image-rendering: pixelated;
+}
+
+.world-icon-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #303943;
+    font-size: 40px;
+}
+
+.world-path {
+    overflow-wrap: anywhere;
+    color: #a0aab5;
+}
+
+.card-footer {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+#minecraft-map {
+    height: 65vh;
+    min-height: 450px;
+    width: 100%;
+    background-color: #10151b;
+    cursor: crosshair;
+}
+
+.leaflet-container {
+    font-family: inherit;
+}
+
+.leaflet-tooltip {
+    background-color: #20262d;
+    border: 1px solid #495563;
+    color: #ffffff;
+    padding: 8px 12px;
+}
+
+.leaflet-control-layers {
+    background-color: #20262d;
+    color: #ffffff;
+    border: 1px solid #495563 !important;
+}
+
+.leaflet-control-layers-expanded {
+    padding: 12px;
+}
+
+#minecraft-map {
+    background-color: #171b21;
+}
+
+#minecraft-map .leaflet-control-layers {
+    background-color: #212529;
+    color: #e9ecef;
+    border: 1px solid #495057;
+    border-radius: 6px;
+}
+
+#minecraft-map .leaflet-control-layers-separator {
+    border-top-color: #495057;
+}
+
+#minecraft-map .leaflet-control-layers label {
+    padding: 3px 4px;
+    cursor: pointer;
+}
+
+#minecraft-map .leaflet-control-layers-selector {
+    accent-color: #36a9e1;
+}
+.minecraft-heightmap-image,
+.minecraft-surface-image,
+.minecraft-relief-image {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+
+/* Spielerfahne und Blickrichtung */
+.minecraft-player-marker {
+    background: transparent;
+    border: 0;
+    filter: drop-shadow(0 1px 2px #000);
+}
+.minecraft-player-arrow {
+    position: absolute;
+    left: -4px;
+    top: 24px;
+    width: 24px;
+    height: 24px;
+    line-height: 12px;
+    text-align: center;
+    color: #fff;
+    font-size: 15px;
+    transform-origin: 12px 12px;
+    text-shadow: 0 0 3px #000, 0 0 3px #000;
+    pointer-events: none;
+}
+.minecraft-player-popup {
+    min-width: 220px;
+    overflow-wrap: anywhere;
+}

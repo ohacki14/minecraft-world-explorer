@@ -1,0 +1,69 @@
+/* Native fullscreen and local fallback use the same layout. */
+#minecraft-map-card:fullscreen,
+#minecraft-map-card.minecraft-map-expanded {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: #171b21;
+    color: #e9ecef;
+}
+#minecraft-map-card.minecraft-map-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    height: 100dvh;
+}
+#minecraft-map-card:fullscreen > .card-body,
+#minecraft-map-card.minecraft-map-expanded > .card-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+#minecraft-map-card:fullscreen #minecraft-map,
+#minecraft-map-card.minecraft-map-expanded #minecraft-map {
+    height: 100%;
+    min-height: 0;
+}
+#minecraft-map .leaflet-control-scale-line {
+    background: rgba(32, 38, 45, .92);
+    color: #fff;
+    border-color: #e9ecef;
+    text-shadow: none;
+    font-weight: 600;
+}
+
+/* Clientseitige Relief-Überblendung, auch im Vollbild sichtbar. */
+.minecraft-relief-control {
+    width: 205px;
+    max-width: calc(100vw - 165px);
+    padding: 9px 12px;
+    background: rgba(32, 38, 45, .96);
+    color: #e9ecef;
+    border: 1px solid #68717b;
+    border-radius: 6px;
+    font: 13px/1.4 system-ui, sans-serif;
+}
+.minecraft-relief-control[hidden] { display: none; }
+.minecraft-relief-control label { display: block; font-weight: 600; }
+.minecraft-relief-control input { display: block; width: 100%; margin: 6px 0; accent-color: #67b7ea; }
+.minecraft-relief-control small { display: block; color: #cbd3dc; }
+
+.minecraft-biome-control { width: 250px; max-width: calc(100vw - 120px); background: rgba(32,38,45,.96); color: #e9ecef; border: 1px solid #68717b; border-radius: 6px; padding: 10px; font: 13px/1.4 system-ui,sans-serif; }
+.minecraft-biome-control[hidden] { display:none; }
+.minecraft-biome-control > small, .minecraft-biome-control > label { display:block; margin:4px 0; }
+.minecraft-biome-control input[type=search], .minecraft-biome-control input[type=range] { width:100%; margin:5px 0; }
+.minecraft-biome-control input[type=search], .minecraft-biome-control button { background:#272e37; color:#f1f3f5; border:1px solid #68717b; border-radius:4px; padding:4px 6px; }
+.minecraft-biome-legend { max-height: 190px; overflow-y:auto; margin:6px 0; }
+.minecraft-biome-row { display:flex; align-items:center; gap:7px; width:100%; text-align:left; margin-bottom:3px; }
+.minecraft-biome-row small { margin-left:auto; white-space:nowrap; }
+.minecraft-biome-row[aria-pressed=true] { outline:2px solid #67b7ea; outline-offset:-2px; }
+.minecraft-biome-swatch { flex:0 0 15px; height:15px; border:1px solid #ddd; border-radius:2px; }
+
+/* Legende links über dem Maßstab, getrennt vom Ebenenmenü. */
+.minecraft-biome-control { overflow-y: auto; overscroll-behavior: contain; }
+.minecraft-point-popup { overflow-wrap: anywhere; }
+.minecraft-point-popup input { width: 100%; }

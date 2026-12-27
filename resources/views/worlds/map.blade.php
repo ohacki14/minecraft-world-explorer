@@ -24,6 +24,10 @@
             </div>
         </div>
 
+        <div class="d-flex flex-wrap gap-2">
+        @if(collect($world['dimensions'] ?? [])->contains('id', 'nether'))
+            <a href="{{ route('worlds.nether', ['world'=>$world['name']]) }}" class="btn btn-outline-warning"><i class="bi bi-fire me-1"></i>Nether</a>
+        @endif
         <a href="{{ route('worlds.index') }}"
            class="btn btn-outline-light">
 
@@ -31,6 +35,7 @@
             Weltenübersicht
 
         </a>
+        </div>
     </div>
 
     <div class="row g-3 mb-4">
@@ -382,13 +387,15 @@
     <script type="application/json" id="minecraft-waypoint-config">
         {!! json_encode(['url' => route('worlds.waypoints.index'), 'import_url' => route('worlds.waypoints.import'), 'world' => $world['name'], 'csrf' => csrf_token()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}
     </script>
+    <script type="application/json" id="minecraft-navigation-config">{!! json_encode(['url'=>route('worlds.chunk3d'),'world'=>$world['name'],'dimension'=>'overworld'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>
 @endsection
 
 @push('scripts')
 
     <script src="{{ asset('leaflet/leaflet.js') }}"></script>
-    <script src="{{ asset('js/minecraft-underground.js') }}?v={{ config('minecraft.version') }}"></script>
-    <script src="{{ asset('js/minecraft-map.js') }}?v={{ config('minecraft.version') }}"></script>
+    <script src="{{ asset('js/minecraft-navigation.js') }}?v=1"></script>
+    <script src="{{ asset('js/minecraft-underground.js') }}?v={{ config('minecraft.version') }}-dimension5"></script>
+    <script src="{{ asset('js/minecraft-map.js') }}?v={{ config('minecraft.version') }}-dimension5"></script>
     <script src="{{ asset('js/minecraft-map-update.js') }}?v={{ config('minecraft.version') }}"></script>
 
 @endpush

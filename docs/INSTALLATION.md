@@ -98,7 +98,11 @@ müssen für die Anwendung beschreibbar sein. Für die Kartenerzeugung
 benötigt PHP Schreibrechte unterhalb von `public/maps/` bzw. in `public/`,
 wenn dieser Pfad noch nicht existiert.
 
-Ein npm-/Vite-Build ist für die vorhandene Explorer-Oberfläche nicht nötig.
+Ein npm-/Vite-Build ist für die Explorer-Oberfläche nicht nötig. Three.js r180
+liegt zusammen mit seinem MIT-Lizenztext unter `public/three/`.
+Die 3D-Ansicht benötigt einen WebGL-fähigen Browser (WebGL 2).
+Bei fehlenden Three.js-Dateien den vollständigen Release-Quellcode verwenden
+oder in der Projektwurzel optional `install-three.ps1` ausführen.
 
 ## 5. Lokal starten
 
@@ -141,6 +145,9 @@ Apache-VirtualHosts dürfen die Projektwurzel nicht ausliefern.
 - Welt in der Übersicht auswählen.
 - Bei Bedarf „Karte aktualisieren“ ausführen und einen Kartenlayer wählen.
 - Untergrundkarte auf die gewünschte Y-Ebene einstellen.
+- Wenn ein Nether-Verzeichnis existiert, in der Weltenübersicht „Nether erkunden“ wählen.
+- Für die 3D-Ansicht auf einen Kartenpunkt klicken und den 3D-Link wählen; mit 3 × 3 Chunks beginnen.
+- Vorhandene Installationen können ohne Migration aktualisiert werden: `php artisan optimize:clear`, Browser neu laden. Bestehende Oberwelt-Caches bleiben erhalten.
 - Eigene Wegpunkte können separat über die Speicherverwaltung gesichert werden.
 
 Die Weltdateien werden lesend ausgewertet. Für Minecraft-Welten selbst

@@ -1,12 +1,17 @@
 window.minecraftUnderground = function ({map, layer, regions, coordinates, toMapCoordinates, openWaypoint}) {
     const cfg = JSON.parse(document.getElementById('minecraft-underground-config').textContent);
     const drawn = new Map();
-    let y = -54, revision = 0, running = false, timer, pointer = null;
+    const dimension = cfg.dimension ?? 'overworld';
+    const nether = dimension === 'nether';
+    const minY = cfg.minY ?? -64, maxY = cfg.maxY ?? 319;
+    const quickLevels = nether ? [15,32,64,96,120,128] : [-59,-54,-32,0,32,64];
+    let y = cfg.initialY ?? -54, revision = 0, running = false, timer, pointer = null;
     let panel, status, spinner, slider, input, pending, busyOverlay, busyText;
     let legendPanel, legendList, legendSummary, legendSearch, filterSelect;
     let filter = 'all';
     const matches = b => filter === 'all' || (filter === 'ore' && b.category === 'ore') ||
         (filter === 'diamond' && isDiamond(b)) || (filter === 'air' && b.category === 'air') ||
+        (filter === 'ancient' && b.id === 'minecraft:ancient_debris') || (filter === 'lava' && b.id === 'minecraft:lava') ||
         (filter === 'block:' + b.id);
     const diamonds = L.layerGroup().addTo(layer);
     const isDiamond = b => b?.id === 'minecraft:diamond_ore' || b?.id === 'minecraft:deepslate_diamond_ore';
@@ -55,7 +60,7 @@ window.minecraftUnderground = function ({map, layer, regions, coordinates, toMap
         } else { setLoading(false); }
     }
     function commit(value) {
-        if (!Number.isInteger(value) || value < -64 || value > 319) {input.value = y; slider.value = y; pending.textContent = ''; return;}
+        if (!Number.isInteger(value) || value < minY || value > maxY) {input.value = y; slider.value = y; pending.textContent = ''; return;}
         slider.value = input.value = value; pending.textContent = '';
         if (y === value) return;
         y = value; schedule(true); if (pointer) showPoint(pointer);
@@ -67,15 +72,15 @@ window.minecraftUnderground = function ({map, layer, regions, coordinates, toMap
         panel = node('div',null,'minecraft-relief-control');
         panel.style.width = 'min(260px, 65vw)'; panel.style.background = '#fff'; panel.style.color='#212529'; panel.style.padding='10px';
         L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel);
-        panel.append(node('strong','Untergrund · Höhe Y'));
+        panel.append(node('strong',nether ? 'Nether - Höhe Y' : 'Untergrund - Höhe Y'));
         const row = node('div',null,'d-flex align-items-center gap-1 mt-1');
-        input = node('input',null,'form-control form-control-sm'); input.type='number'; input.min=-64; input.max=319; input.step=1; input.value=y; input.setAttribute('aria-label','Höhe Y');
+        input = node('input',null,'form-control form-control-sm'); input.type='number'; input.min=minY; input.max=maxY; input.step=1; input.value=y; input.setAttribute('aria-label','Höhe Y');
         input.addEventListener('change',()=>commit(input.valueAsNumber));
         input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit(input.valueAsNumber);}});
-        row.append(button('−',()=>commit(Math.max(-64,y-1))),input,button('+',()=>commit(Math.min(319,y+1))));
-        slider = node('input',null,'form-range mt-2'); slider.type='range'; slider.min=-64; slider.max=319; slider.step=1; slider.value=y; slider.setAttribute('aria-label','Untergrundhöhe');
+        row.append(button('−',()=>commit(Math.max(minY,y-1))),input,button('+',()=>commit(Math.min(maxY,y+1))));
+        slider = node('input',null,'form-range mt-2'); slider.type='range'; slider.min=minY; slider.max=maxY; slider.step=1; slider.value=y; slider.setAttribute('aria-label','Untergrundhöhe');
         pending = node('div',null,'small'); slider.addEventListener('input',()=>{pending.textContent=`Gewählte Höhe: ${slider.value}`;}); slider.addEventListener('change',()=>commit(Number(slider.value)));
-        const quick = node('div',null,'d-flex flex-wrap gap-1'); for(const v of [-59,-54,-32,0,32,64])quick.append(button(String(v),()=>commit(v)));
+        const quick = node('div',null,'d-flex flex-wrap gap-1'); for(const v of quickLevels)quick.append(button(String(v),()=>commit(v)));
         const loadingRow = node('div',null,'d-flex align-items-center gap-2 mt-2');
         spinner = node('span',null,'spinner-border spinner-border-sm text-primary flex-shrink-0 d-none'); spinner.setAttribute('aria-hidden','true');
         status = node('div','Bereit','small'); status.setAttribute('role','status');
@@ -130,7 +135,7 @@ window.minecraftUnderground = function ({map, layer, regions, coordinates, toMap
         }
         const items=[...blocks.values()].sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,'de'));
         legendSummary.textContent=`${drawn.size} geladene Regionen · ${items.length} Blocktypen · ${num(selected)} von ${num(total)} Blöcken hervorgehoben`;
-        const presets=[['all','Alle Blöcke'],['ore','Alle Erze'],['diamond','💎 Diamanterz'],['air','Höhlen / Luft']];
+        const presets=nether ? [['all','Alle Blöcke'],['ore','Alle Erze'],['ancient','Antiker Schrott'],['lava','Lava'],['air','Höhlen / Luft']] : [['all','Alle Blöcke'],['ore','Alle Erze'],['diamond','💎 Diamanterz'],['air','Höhlen / Luft']];
         filterSelect.replaceChildren();
         if (filter.startsWith('block:')) { const id=filter.slice(6); presets.push([filter,blocks.get(id)?.name ?? id]); }
         for (const [value,label] of presets) { const opt=node('option',label); opt.value=value; filterSelect.append(opt); }
@@ -194,11 +199,11 @@ window.minecraftUnderground = function ({map, layer, regions, coordinates, toMap
                 const key=keyOf(r); if(drawn.has(key))continue;
                 loadingMessage(`Y ${level}: ${drawn.size}/${visible.length} Regionen · Region ${r.region_x}, ${r.region_z} wird geladen / geprüft …`);
                 try {
-                    const response=await fetch(cfg.url,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':cfg.csrf},body:JSON.stringify({world:cfg.world,region:`r.${r.region_x}.${r.region_z}.mca`,y:level}),cache:'no-store'});
+                    const response=await fetch(cfg.url,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':cfg.csrf},body:JSON.stringify({world:cfg.world,region:`r.${r.region_x}.${r.region_z}.mca`,y:level,dimension}),cache:'no-store'});
                     if(!response.ok)throw new Error(`HTTP ${response.status}`);
                     const meta=await response.json();
                     if(stamp!==revision || !active())break;
-                    if(meta.format_version!==1 || meta.y!==level || meta.region_x!==r.region_x || meta.region_z!==r.region_z || meta.raw_bytes!==524288 || !Array.isArray(meta.palette))throw new Error('Ungültige Metadaten');
+                    if(meta.format_version!==1 || (meta.dimension ?? 'overworld')!==dimension || meta.y!==level || meta.region_x!==r.region_x || meta.region_z!==r.region_z || meta.raw_bytes!==524288 || !Array.isArray(meta.palette))throw new Error('Ungültige Metadaten');
                     loadingMessage(`Y ${level}: ${drawn.size}/${visible.length} Regionen · Kartendaten werden ${meta.from_cache ? 'aus dem Cache geladen' : 'dargestellt'} …`);
                     const data=await fetch(meta.data_url,{cache:'force-cache'}); if(!data.ok)throw new Error(`Binärdaten: HTTP ${data.status}`);
                     const buf=await new Response(data.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -224,6 +229,7 @@ window.minecraftUnderground = function ({map, layer, regions, coordinates, toMap
     }
     function lookup(p){const rx=Math.floor(p.x/512),rz=Math.floor(p.z/512),item=drawn.get(`${rx},${rz}`);if(!item)return null;const idx=item.view.getUint16(((p.z-rz*512)*512+p.x-rx*512)*2,true);return item.meta.palette[idx]??null;}
     function showPoint(p){pointer=p;const b=lookup(p);coordinates.title='Y = ausgewählte Untergrundebene';coordinates.textContent=`X: ${p.x} | Y: ${y} | Z: ${p.z} | Block: ${blockLabel(b)}`;}
-    function openPoint(event){const x=Math.floor(event.latlng.lng),z=Math.floor(-event.latlng.lat),b=lookup({x,z}),level=y;const content=node('div');content.append(node('strong',b?blockLabel(b):'Keine Blockdaten'),node('div',`X: ${x} | Y: ${level} | Z: ${z}`));if(b){content.append(node('div',b.id,'small'),node('div','Fundort, keine geprüfte sichere Standposition.','small mt-2'),button('Als Wegpunkt speichern',()=>openWaypoint({x,y:level,z})));}L.popup().setLatLng(toMapCoordinates(x+0.5,z+0.5)).setContent(content).openOn(map);}
-    return {showPoint,openPoint};
+    function openPoint(event){const x=Math.floor(event.latlng.lng),z=Math.floor(-event.latlng.lat),b=lookup({x,z}),level=y;const content=node('div');content.append(node('strong',b?blockLabel(b):'Keine Blockdaten'),node('div',`X: ${x} | Y: ${level} | Z: ${z}`));if(b){content.append(node('div',b.id,'small'),node('div','Fundort, keine geprüfte sichere Standposition.','small mt-2'));if(typeof openWaypoint==='function')content.append(button('Als Wegpunkt speichern',()=>openWaypoint({x,y:level,z})));}content.append(window.MinecraftNavigation.link(x,z,level));L.popup().setLatLng(toMapCoordinates(x+0.5,z+0.5)).setContent(content).openOn(map);}
+    if(active()) sync();
+    return {showPoint,openPoint,setY:commit};
 };

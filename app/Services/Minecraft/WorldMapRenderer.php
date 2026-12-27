@@ -31,6 +31,11 @@ class WorldMapRenderer
         bool $cacheOnly = false,
         ?array $statistics = null
     ): array {
+        // Until cache keys include the dimension, never render another dimension here.
+        if (($statistics['dimension'] ?? DimensionResolver::OVERWORLD) !== DimensionResolver::OVERWORLD) {
+            throw new RuntimeException('Kartencache unterstützt derzeit nur die Oberwelt.');
+        }
+
         if ($type === 'MAP_DATA') {
             return $this->mapDataCache->run($worldPath, $force, $cacheOnly, $statistics);
         }
@@ -169,9 +174,7 @@ class WorldMapRenderer
                 clearstatcache(true, $outputPath);
 
                 $imageUrl = asset(
-                        'maps/cache/'
-                        . $this->cache->worldId($worldPath)
-                        . '/' . strtolower($type)
+                        $this->cache->relativeDirectory($worldPath, $type)
                         . '/' . basename($outputPath)
                     ) . '?v=' . filemtime($outputPath);
 

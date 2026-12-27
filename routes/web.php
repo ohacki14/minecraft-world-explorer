@@ -7,6 +7,7 @@ use App\Http\Controllers\MapController;
 require __DIR__ . '/minecraft-waypoints.php';
 require __DIR__ . '/minecraft-underground.php';
 require __DIR__ . '/minecraft-storage.php';
+require __DIR__ . '/minecraft-chunk3d.php';
 
 Route::get('/', [WorldController::class, 'index'])
     ->name('worlds.index');

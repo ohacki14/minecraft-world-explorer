@@ -1,0 +1,5 @@
+#chunk-canvas { height: clamp(420px, 68vh, 880px); position: relative; background: #7593ab; outline-offset: -3px; touch-action: none; }
+#chunk-canvas canvas { display: block; width: 100%; height: 100%; }
+#chunk-canvas:focus-visible { outline: 3px solid #65c5fb; }
+#chunk-stats dt { color: var(--bs-secondary-color); }
+#chunk-stats dd { font-variant-numeric: tabular-nums; }

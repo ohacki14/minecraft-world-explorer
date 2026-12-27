@@ -30,9 +30,10 @@ class CacheCleanup
         return true;
     }
 
-    public function inspect(string $id, string $type, ?int $y): array
+    public function inspect(string $id, string $type, ?int $y, string $dimension = DimensionResolver::OVERWORLD): array
     {
         if (!preg_match('/^[a-f0-9]{24}$/D', $id) || !in_array($type, [...self::TYPES, 'all', 'obsolete'], true)
+            || !in_array($dimension, DimensionResolver::IDS, true)
             || ($y !== null && ($type !== 'underground' || $y < -64 || $y > 319))) {
             throw new RuntimeException('Ungültiges Bereinigungsziel.');
         }
@@ -42,7 +43,8 @@ class CacheCleanup
         if ($public === false) throw new RuntimeException('Public-Verzeichnis nicht gefunden.');
         $root = $public . '/maps';
         $files = [];
-        if ($this->directory($root) && $this->directory($root .= '/cache') && $this->directory($root .= '/' . $id)) {
+        if ($this->directory($root) && $this->directory($root .= '/cache') && $this->directory($root .= '/' . $id)
+            && ($dimension === DimensionResolver::OVERWORLD || $this->directory($root .= '/' . $dimension))) {
             foreach ($type === 'obsolete' ? ['map_data', 'underground'] : ($type === 'all' ? self::TYPES : [$type]) as $layer) {
                 $dir = $root . '/' . $layer;
                 if (!$this->directory($dir)) continue;
@@ -59,7 +61,7 @@ class CacheCleanup
         }
         // Metadata first, so an interrupted cleanup does not advertise deleted data.
         uksort($files, static fn ($a, $b) => (int)!str_ends_with($a, '.json') <=> (int)!str_ends_with($b, '.json') ?: strcmp($a, $b));
-        return ['name'=>$world['name'], 'id'=>$id, 'type'=>$type, 'y'=>$y, 'files'=>$files, 'bytes'=>array_sum($files)];
+        return ['name'=>$world['name'], 'id'=>$id, 'type'=>$type, 'y'=>$y, 'dimension'=>$dimension, 'files'=>$files, 'bytes'=>array_sum($files)];
     }
 
     private function scan(string $dir, string $layer, array &$files): void
@@ -102,9 +104,9 @@ class CacheCleanup
         }
     }
 
-    public function delete(string $id, string $type, ?int $y): array
+    public function delete(string $id, string $type, ?int $y, string $dimension = DimensionResolver::OVERWORLD): array
     {
-        $plan = $this->inspect($id, $type, $y);
+        $plan = $this->inspect($id, $type, $y, $dimension);
         $deleted = $bytes = 0;
         $failed = 0;
         foreach ($plan['files'] as $path => $size) {

@@ -27,8 +27,10 @@ Eigene Wegpunkte --> storage/app/minecraft/waypoints/
 
 - `config/minecraft.php`: Weltpfad, Anwendungs- und Renderer-Konfiguration.
 - `WorldScanner`: erkennt Weltordner anhand der Datei `level.dat`.
-- `RegionScanner`: sucht Overworld-Regionen im neueren Pfad
-  `dimensions/minecraft/overworld/region` oder im klassischen `region`.
+- `DimensionResolver`: erkennt Oberwelt, Nether und Ende, bevorzugt
+  neue namespaced Pfade gegenüber klassischen Ordnern; prüft Regionspfade.
+- `RegionScanner`: scannt die jeweils ausgewählte Dimension getrennt.
+- `ChunkVolumeReader`: dekodiert vollständige Chunk-Volumen mit Blockzuständen für die 3D-Ansicht.
 - `NbtReader`, `RegionReader`, `ChunkReader`: verarbeiten gespeicherte Welt- und Chunk-Daten.
 - `HeightmapReader`, `BlockStateReader`, `BiomeReader`: gewinnen Darstellungsinformationen.
 - `SurfaceMapRenderer`, `HeightmapRenderer`, `ReliefMapRenderer`,
@@ -58,3 +60,21 @@ die erzeugten PNG- und Datendateien werden lokal ausgeliefert.
 Die App-Version ist von Cache-, Renderer- und Wegpunktformatversionen getrennt.
 Der Explorer ist für lokalen Einzelbenutzerbetrieb vorgesehen; generierte Karten
 im öffentlichen Webverzeichnis sind keine privat authentifizierten Ressourcen.
+
+## Dimensionen und 3D-Ansicht
+
+| Dimension | Moderner Pfad (relativ zur Welt) | Klassischer Pfad |
+|---|---|---|
+| Oberwelt | dimensions/minecraft/overworld/region | region |
+| Nether | dimensions/minecraft/the_nether/region | DIM-1/region |
+| Ende | dimensions/minecraft/the_end/region | DIM1/region |
+
+Der Nether nutzt den bestehenden Untergrundrenderer und einen eigenen
+Cache-Namensraum. Das Ende wird erkannt, aber noch nicht gerendert.
+`MinecraftChunk3DController` liefert einzelne gespeicherte Chunk-Volumen
+mit Palette und Base64-kodierten Blockindizes an `minecraft-chunk3d.js`.
+Der Browser setzt diese zu einem Bereich zusammen und erzeugt sichtbare
+Blockflächen mit lokalem Three.js. Die 3D-Ausgabe verwendet keinen
+persistenten 3D-Mesh-Cache. Aufeinanderfolgende Requests sind begrenzt
+parallelisiert. `minecraft-navigation.js` verbindet beide Ansichten
+und verwaltet das Positionsgedächtnis im lokalen Browser-Speicher.

@@ -78,6 +78,20 @@
 
                         <hr>
 
+                        <div class="small text-secondary mb-2">
+                            Erkannte Dimensionsverzeichnisse
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            @forelse($world['dimensions'] ?? [] as $dimension)
+                                <span class="badge text-bg-secondary">{{ $dimension['name'] }}</span>
+                            @empty
+                                <span class="small text-secondary">Keine Region-Verzeichnisse gefunden.</span>
+                            @endforelse
+                        </div>
+                        @if(collect($world['dimensions'] ?? [])->contains(fn ($dimension) => $dimension['id'] !== 'overworld'))
+                            <div class="small text-secondary mb-3">Oberwelt und Nether sind auch in 3D verfügbar. Das Ende folgt.</div>
+                        @endif
+
                         <div class="small text-secondary mb-1">
                             <i class="bi bi-folder"></i>
                             Speicherort
@@ -98,7 +112,16 @@
                             Welt erkunden
 
                         </a>
-
+                        @if(collect($world['dimensions'] ?? [])->contains('id', 'nether'))
+                            <a href="{{ route('worlds.nether', ['world'=>$world['name']]) }}" class="btn btn-outline-warning w-100 mt-2">
+                                <i class="bi bi-fire me-1"></i>Nether erkunden
+                            </a>
+                        @endif
+                        <a href="{{ route('worlds.chunk3d', ['world' => $world['name']]) }}"
+                           class="btn btn-outline-info w-100 mt-2">
+                            <i class="bi bi-box me-1"></i>
+                            Welt in 3D erkunden
+                        </a>
                     </div>
 
                 </div>

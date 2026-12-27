@@ -11,7 +11,19 @@ public/maps/cache/<welt-id>/
 Die Welt-ID wird in `MapCacheService::worldId()` aus dem normalisierten
 absoluten Weltpfad erzeugt (erste 24 Zeichen eines SHA-256-Hashes).
 Die Cache-Daten werden nach Kartenart, Region und bei Untergrundkarten
-zusätzlich nach Höhe organisiert.
+zusätzlich nach Höhe und Dimension organisiert.
+
+```text
+public/maps/cache/<welt-id>/
+  surface/                         bisheriger Oberwelt-Cache
+  underground/y_64/                bisheriger Oberwelt-Höhenschnitt
+  nether/underground/y_64/         eigenständiger Nether-Höhenschnitt
+```
+
+Der Oberweltpfad bleibt aus Kompatibilitätsgründen unverändert. Signaturen
+und Bereinigung sind dimensionsspezifisch, sodass gleichnamige Regiondateien
+keine Ergebnisse der jeweils anderen Dimension überschreiben. Ein fehlender
+Nether darf nicht ersatzweise aus der Oberwelt gelesen werden.
 
 Zu den Ausgaben gehören Kartenbilder, Binärdaten und Metadaten.
 Die Daten sind lokal wiederherstellbar und gehören nicht in Git.

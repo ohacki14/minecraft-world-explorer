@@ -39,6 +39,24 @@ class BlockStateReader
         int $y,
         int $z
     ): string {
+        return $this->getBlockName($this->getPaletteEntry($sections, $x, $y, $z));
+    }
+
+    /** Return the block name plus NBT state properties without changing getBlock(). */
+    public function getBlockState(array $sections, int $x, int $y, int $z): array
+    {
+        $entry = $this->getPaletteEntry($sections, $x, $y, $z);
+        $properties = is_array($entry) ? ($entry['properties'] ?? $entry['Properties'] ?? []) : [];
+        if (!is_array($properties)) {
+            throw new RuntimeException('Ungueltige Blockeigenschaften.');
+        }
+        $properties = array_filter($properties, fn ($value) => is_scalar($value));
+        ksort($properties, SORT_STRING);
+        return ['name' => $this->getBlockName($entry), 'properties' => $properties];
+    }
+
+    private function getPaletteEntry(array $sections, int $x, int $y, int $z): mixed
+    {
         if ($x < 0 || $x > 15 || $z < 0 || $z > 15) {
             throw new RuntimeException(
                 'Ungültige lokale Blockkoordinaten.'
@@ -68,7 +86,7 @@ class BlockStateReader
         // Besteht die Section nur aus einem Blocktyp,
         // werden keine kodierten Blockverweise benötigt.
         if ($paletteSize === 1) {
-            return $this->getBlockName($palette[0]);
+            return $palette[0];
         }
 
         $data = $blockStates['data'] ?? [];
@@ -110,9 +128,7 @@ class BlockStateReader
             );
         }
 
-        return $this->getBlockName(
-            $palette[$paletteIndex]
-        );
+        return $palette[$paletteIndex];
     }
 
     /**

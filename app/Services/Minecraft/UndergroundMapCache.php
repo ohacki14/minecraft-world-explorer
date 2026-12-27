@@ -15,11 +15,12 @@ class UndergroundMapCache
         private readonly UndergroundMapRenderer $renderer,
     ) {}
 
-    public function get(string $worldPath, string $regionPath, int $y, bool $force = false): array
+    public function get(string $worldPath, string $regionPath, int $y, bool $force = false, string $dimension = DimensionResolver::OVERWORLD): array
     {
         $start = microtime(true);
-        if ($y < -64 || $y > 319) {
-            throw new InvalidArgumentException('Y muss zwischen -64 und 319 liegen.');
+        [$min, $max] = DimensionResolver::sliceRange($dimension);
+        if ($y < $min || $y > $max) {
+            throw new InvalidArgumentException("Y muss zwischen $min und $max liegen.");
         }
         $world = realpath($worldPath);
         $path = realpath($regionPath);
@@ -27,12 +28,9 @@ class UndergroundMapCache
             || !preg_match('/^r\.(-?\d+)\.(-?\d+)\.mca$/D', basename($path))) {
             throw new RuntimeException('Welt oder Regionsdatei ungültig.');
         }
-        $allowed = [realpath($world . '/dimensions/minecraft/overworld/region'), realpath($world . '/region')];
-        if (!in_array(dirname($path), $allowed, true)) {
-            throw new RuntimeException('Regionsdatei gehört nicht zur Oberwelt.');
-        }
+        $this->cache->assertRegionDimension($world, $regionPath, $dimension);
         $base = pathinfo($path, PATHINFO_FILENAME);
-        $directory = $this->cache->directory($world, 'UNDERGROUND') . '/y_' . $y;
+        $directory = $this->cache->directory($world, 'UNDERGROUND', $dimension) . '/y_' . $y;
         if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
             throw new RuntimeException('Cache-Verzeichnis konnte nicht erstellt werden.');
         }
@@ -48,7 +46,8 @@ class UndergroundMapCache
             $result = $entry['result'];
             $result['from_cache'] = $hit;
             $result['created_at'] = $entry['created_at'];
-            $result['data_url'] = asset('maps/cache/' . $this->cache->worldId($world) . '/underground/y_' . $y . '/' . $entry['payload']);
+            $result['data_url'] = asset($this->cache->relativeDirectory($world, 'UNDERGROUND', $dimension) . '/y_' . $y . '/' . $entry['payload']);
+            $result['dimension'] = $dimension;
             $result['cache_time'] = round(microtime(true) - $start, 4);
             return $result;
         } finally {

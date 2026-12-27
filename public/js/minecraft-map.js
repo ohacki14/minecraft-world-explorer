@@ -27,8 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const reliefLayer = L.layerGroup();
 
     // Optionale Kartenebenen
-    const regionLayer = L.layerGroup().addTo(map);
-    const originLayer = L.layerGroup().addTo(map);
+    // const regionLayer = L.layerGroup().addTo(map);
+    // const originLayer = L.layerGroup().addTo(map);
+
+    const regionLayer = L.layerGroup();
+    const originLayer = L.layerGroup();
 
     const bounds = L.latLngBounds([]);
 
@@ -408,7 +411,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 map.closePopup();
                 map.invalidateSize({ pan: false, animate: false });
                 const targetZoom = Math.min(map.getMaxZoom(), Math.max(map.getZoom(), 2));
-                map.setView(marker.getLatLng(), targetZoom, { animate: false });
+                map.flyTo(marker.getLatLng(), targetZoom, {
+                    animate: true,
+                    duration: 2.0,
+                    easeLinearity: 0.25
+                });
                 mapElement.scrollIntoView({ block: 'nearest', behavior: 'instant' });
             });
         }
@@ -443,6 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const info = addRow(region ? 'Kartendaten werden geladen …' : 'Keine gespeicherten Oberflächendaten.');
         info.className = 'small mt-2';
+        content.append(window.MinecraftNavigation.link(x,z));
         const popup = L.popup({ minWidth: 240, maxWidth: 420 })
             .setLatLng(toMapCoordinates(x + 0.5, z + 0.5)).setContent(content).openOn(map);
         if (!region) return;
@@ -519,7 +527,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const { x, y, z } = spawn.position;
         if (![x, y, z].every(Number.isInteger)) continue;
         const point = toMapCoordinates(x + 0.5, z + 0.5);
-        const layer = L.layerGroup().addTo(map);
+        // const layer = L.layerGroup().addTo(map);
+        const layer = L.layerGroup();
         const icon = L.divIcon({
             className: 'minecraft-spawn-marker',
             html: `<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="${style.color}" stroke="white" stroke-width="2"/>${style.symbol}</svg>`,
@@ -976,7 +985,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Gesamte Welt beim Start anzeigen
+    // Gesamte Welt beim Start anzeigen, sofern kein 3D-Rücksprung vorliegt.
+    if (window.MinecraftNavigation.focus(map)) return;
     if (bounds.isValid()) {
         map.fitBounds(bounds, {
             padding: [30, 30]

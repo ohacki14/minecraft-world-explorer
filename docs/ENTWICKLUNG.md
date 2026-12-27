@@ -33,14 +33,26 @@ composer validate
 composer audit
 ```
 
-Version 0.5.0 wurde mit 49 erfolgreichen Tests und 230 Assertions in der
-Entwicklungsumgebung geprüft. Die Tests umfassen:
+Version 0.6.0 wurde mit 77 erfolgreichen Tests und 429 Assertions in einer Windows-
+Arbeitskopie geprüft. Die Tests umfassen:
 
 - Region- und NBT-Datenverarbeitung einschließlich negativer Koordinaten;
 - Cache-Wiederverwendung, Invalidierung und parallele Anfragen;
 - Validierung von Weltpfaden, Koordinaten und Wegpunkten;
 - Backup-Vorschau, Wiederherstellung und Ablehnung beschädigter ZIP-Dateien;
-- gezielte Cache-Bereinigung und Schutz vor unzulässigen Pfaden.
+- gezielte Cache-Bereinigung und Schutz vor unzulässigen Pfaden;
+- getrennte Dimensionspfade, Nether-Cache und Höhenvalidierung;
+- vollständige 3D-Chunk-Volumen und Navigation einschließlich Spielerprojektion.
+
+Optional für die JavaScript-Entwicklung, wenn Node.js installiert ist:
+
+```powershell
+Get-ChildItem tests/JavaScript/*.mjs | ForEach-Object { node $_.FullName; if ($LASTEXITCODE -ne 0) { throw 'JavaScript-Test fehlgeschlagen' } }
+```
+
+Die sechs JavaScript-Testdateien prüfen unter anderem Mesh-Grenzen, Formen,
+Texturen, Dimensionshöhen und Karten-/Koordinatennavigation ohne Browser.
+Für die Installation und den Normalbetrieb ist Node.js nicht erforderlich.
 
 Tests mit Wegpunkten und Cache-Dateien verwenden synthetische Testdaten;
 für manuelle Tests eine separate Weltkopie verwenden.
@@ -50,7 +62,7 @@ für manuelle Tests eine separate Weltkopie verwenden.
 Die sichtbare App-Version wird in `config/minecraft.php` zentral gesetzt:
 
 ```php
-'version' => '0.5.0',
+'version' => '0.6.0',
 ```
 
 Blade-Ansichten, eigene Frontend-Asset-Versionen und Wegpunkt-Backup-Metadaten

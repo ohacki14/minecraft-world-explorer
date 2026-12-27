@@ -8,7 +8,8 @@ use RuntimeException;
 class MapCacheService
 {
     public function __construct(
-        private readonly RegionDependencyService $dependencies
+        private readonly RegionDependencyService $dependencies,
+        private readonly DimensionResolver $dimensions
     ) {
     }
 
@@ -17,13 +18,26 @@ class MapCacheService
         return max(0.0, min(1.0, (float) config('minecraft.map.renderers.relief.intensity', 0.65)));
     }
 
-    public function directory(string $worldPath, string $type): string
+    public function relativeDirectory(string $worldPath, string $type, string $dimension = DimensionResolver::OVERWORLD): string
     {
-        $worldId = $this->worldId($worldPath);
+        $type = strtolower($type);
+        if (!in_array($dimension, DimensionResolver::IDS, true) || !in_array($type, CacheCleanup::TYPES, true)) {
+            throw new RuntimeException('Ungültiger Cache-Pfad.');
+        }
+        return 'maps/cache/' . $this->worldId($worldPath) . '/'
+            . ($dimension === DimensionResolver::OVERWORLD ? '' : $dimension . '/') . $type;
+    }
 
-        return public_path(
-            'maps/cache/' . $worldId . '/' . strtolower($type)
-        );
+    public function directory(string $worldPath, string $type, string $dimension = DimensionResolver::OVERWORLD): string
+    {
+        return public_path($this->relativeDirectory($worldPath, $type, $dimension));
+    }
+
+    public function assertRegionDimension(string $worldPath, string $regionPath, string $dimension = DimensionResolver::OVERWORLD): void
+    {
+        if (!$this->dimensions->matchesRegionPath($worldPath, $regionPath, $dimension)) {
+            throw new RuntimeException('Regionsdatei gehört nicht zur ausgewählten Dimension.');
+        }
     }
 
     public function worldId(string $worldPath): string
@@ -44,22 +58,26 @@ class MapCacheService
     public function imagePath(
         string $worldPath,
         string $regionPath,
-        string $type
+        string $type,
+        string $dimension = DimensionResolver::OVERWORLD
     ): string {
+        $this->assertRegionDimension($worldPath, $regionPath, $dimension);
         $filename = pathinfo($regionPath, PATHINFO_FILENAME);
 
-        return $this->directory($worldPath, $type)
+        return $this->directory($worldPath, $type, $dimension)
             . '/' . $filename . '.png';
     }
 
     public function metadataPath(
         string $worldPath,
         string $regionPath,
-        string $type
+        string $type,
+        string $dimension = DimensionResolver::OVERWORLD
     ): string {
+        $this->assertRegionDimension($worldPath, $regionPath, $dimension);
         $filename = pathinfo($regionPath, PATHINFO_FILENAME);
 
-        return $this->directory($worldPath, $type)
+        return $this->directory($worldPath, $type, $dimension)
             . '/' . $filename . '.json';
     }
 
@@ -98,19 +116,19 @@ class MapCacheService
         return $signature;
     }
 
-    public function forgetMetadata(string $worldPath, string $regionPath, string $type): void
+    public function forgetMetadata(string $worldPath, string $regionPath, string $type, string $dimension = DimensionResolver::OVERWORLD): void
     {
-        $path = $this->metadataPath($worldPath, $regionPath, $type);
+        $path = $this->metadataPath($worldPath, $regionPath, $type, $dimension);
         if (is_file($path) && !File::delete($path)) {
             throw new RuntimeException('Cache-Metadaten konnten nicht entfernt werden.');
         }
     }
 
     /** Read existing images even if their source signature is outdated. */
-    public function inspect(string $worldPath, string $regionPath, string $type): ?array
+    public function inspect(string $worldPath, string $regionPath, string $type, string $dimension = DimensionResolver::OVERWORLD): ?array
     {
-        $image = $this->imagePath($worldPath, $regionPath, $type);
-        $metadata = $this->metadataPath($worldPath, $regionPath, $type);
+        $image = $this->imagePath($worldPath, $regionPath, $type, $dimension);
+        $metadata = $this->metadataPath($worldPath, $regionPath, $type, $dimension);
         clearstatcache(true, $image);
 
         if (!is_file($image) || !is_file($metadata)) {
@@ -135,9 +153,9 @@ class MapCacheService
         ];
     }
 
-    public function get(string $worldPath, string $regionPath, string $type): ?array
+    public function get(string $worldPath, string $regionPath, string $type, string $dimension = DimensionResolver::OVERWORLD): ?array
     {
-        $entry = $this->inspect($worldPath, $regionPath, $type);
+        $entry = $this->inspect($worldPath, $regionPath, $type, $dimension);
         return ($entry['current'] ?? false) ? $entry['result'] : null;
     }
 
@@ -146,14 +164,16 @@ class MapCacheService
         string $regionPath,
         string $type,
         array $result,
-        array $signature
+        array $signature,
+        string $dimension = DimensionResolver::OVERWORLD
     ): void {
-        $directory = $this->directory($worldPath, $type);
+        $metadata = $this->metadataPath($worldPath, $regionPath, $type, $dimension);
+        $directory = $this->directory($worldPath, $type, $dimension);
 
         File::ensureDirectoryExists($directory);
 
         $written = File::put(
-            $this->metadataPath($worldPath, $regionPath, $type),
+            $metadata,
             json_encode([
                 'signature' => $signature,
                 'created_at' => now()->toDateTimeString(),

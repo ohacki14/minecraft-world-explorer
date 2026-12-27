@@ -5,7 +5,7 @@ jeweiligen Urheberrechte und Lizenzbedingungen bleiben bei den
 jeweiligen Rechteinhabern. Die Lizenz des Minecraft World Explorer
 ändert die Lizenzen dieser Bibliotheken nicht.
 
-Stand: 18. Dezember 2026
+Stand: 27. Dezember 2026
 
 ## 1. Bootstrap
 
@@ -141,7 +141,27 @@ Minecraft World Explorer basiert auf der offiziellen
 [Laravel-Projektvorlage](https://github.com/laravel/laravel)
 (laravel/laravel), die ebenfalls unter der MIT-Lizenz veröffentlicht wird.
 
-## 6. Weitere Composer-Abhängigkeiten
+## 6. Three.js
+
+- **Bibliothek:** Three.js
+- **Version:** 0.180.0 (Revision r180)
+- **Verwendung:** Experimenteller WebGL-3D-Chunk-Explorer
+- **Lizenz:** MIT License (MIT)
+- **Copyright:** Copyright © 2010-2025 three.js authors
+- **Projektseite:** https://threejs.org/
+- **Quellcode:** https://github.com/mrdoob/three.js/tree/r180
+- **Vollständiger Lizenztext:** [MIT License für Three.js](public/three/LICENSE)
+
+Die beiden Module `public/three/three.module.js` und `public/three/three.core.js`
+werden lokal mitgeliefert. Das optionale Skript `install-three.ps1` lädt exakt
+die angegebene Version aus dem npm-Paket und kopiert auch deren Lizenz.
+Für die normale Verwendung ist weder ein Download noch ein npm-Build erforderlich.
+
+Lokale Ressourcenpakete werden nicht mitgeliefert. Die Anwendung liest
+vom Benutzer ausgewählte PNG-Dateien im Browser ein; deren jeweilige
+Nutzungsbedingungen sind unabhängig von der MIT-Projektlizenz.
+
+## 7. Weitere Composer-Abhängigkeiten
 
 Weitere PHP-Bibliotheken werden über Composer installiert.
 Die jeweiligen Lizenz- und Urheberrechtshinweise bleiben unverändert gültig.

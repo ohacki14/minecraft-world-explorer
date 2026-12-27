@@ -7,6 +7,10 @@ use RuntimeException;
 
 class WorldScanner
 {
+    public function __construct(private readonly DimensionResolver $dimensions)
+    {
+    }
+
     public function scan(): array
     {
         $path = config('minecraft.saves_path');
@@ -29,6 +33,7 @@ class WorldScanner
                 'name' => basename($directory),
                 'path' => str_replace('\\', '/', $directory),
                 'has_icon' => File::isFile($directory . '/icon.png'),
+                'dimensions' => $this->dimensions->available($directory),
                 'last_modified' => date(
                     'd.m.Y H:i:s',
                     File::lastModified($directory . '/level.dat')

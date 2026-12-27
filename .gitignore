@@ -1,4 +1,4 @@
-﻿/.phpunit.cache
+/.phpunit.cache
 /node_modules
 /public/build
 /public/hot
@@ -51,3 +51,11 @@ yarn-error.log
 # Windows-Systemdateien
 Thumbs.db
 Desktop.ini
+
+# Lokal entpackte Update-Pakete und interne Phasen-Anleitungen
+/minecraft-world-explorer-dimension-phase*/
+/minecraft-world-explorer-nether-player-jump*/
+/minecraft-world-explorer-release-*/
+/PHASE-[1-5].md
+/NET_HER_PLAYER_JUMP.md
+/RELEASE-CHECK-0.6.0.md

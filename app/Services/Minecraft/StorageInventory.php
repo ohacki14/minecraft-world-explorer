@@ -10,7 +10,7 @@ class StorageInventory
 {
     private array $warnings = [];
 
-    public function __construct(private readonly WorldScanner $scanner, private readonly MapCacheService $cache, private readonly RegionScanner $regionScanner, private readonly CacheFreshness $freshness) {}
+    public function __construct(private readonly WorldScanner $scanner, private readonly MapCacheService $cache, private readonly RegionScanner $regionScanner, private readonly CacheFreshness $freshness, private readonly DimensionResolver $dimensions) {}
 
     public function inspect(): array
     {
@@ -55,20 +55,42 @@ class StorageInventory
     private function world(string $id, string $name, ?string $path, string $cacheRoot, string $waypointRoot): array
     {
         $directory = $cacheRoot . '/' . $id;
+        $cache = ['bytes'=>0,'files'=>0] + $this->emptyTiming();
+        $dimensions = [];
+        foreach (DimensionResolver::IDS as $dimension) {
+            if ($dimension !== DimensionResolver::OVERWORLD && is_link($directory)) continue;
+            $dir = $directory . ($dimension === DimensionResolver::OVERWORLD ? '' : '/' . $dimension);
+            $available = $path !== null && $this->dimensions->resolve($path, $dimension) !== null;
+            if ($dimension !== DimensionResolver::OVERWORLD && !$available && !is_dir($dir) && !is_link($dir)) continue;
+            $source = null;
+            if ($available) {
+                try { $source = $this->regionScanner->scan($path, $dimension); }
+                catch (RuntimeException $e) { $this->warnings[] = $name . ' / ' . $dimension . ': ' . $e->getMessage(); }
+            }
+            $data = $this->dimensionInventory($dir, $source, $dimension === DimensionResolver::OVERWORLD);
+            $dimensions[$dimension] = $data;
+            foreach ($cache as $field => $_) $cache[$field] += $data['cache'][$field];
+        }
+        $overworld = $dimensions[DimensionResolver::OVERWORLD];
+        return ['id'=>$id,'name'=>$name,'path'=>$path,'source'=>$path === null ? ['bytes'=>0,'files'=>0] : $this->size($path), 'cache'=>$cache,'layers'=>$overworld['layers'],'levels'=>$overworld['levels'],'dimensions'=>$dimensions,'waypoints'=>$this->waypoints($waypointRoot . '/' . $id . '.json')];
+    }
+
+    private function dimensionInventory(string $directory, ?array $source, bool $overworld): array
+    {
         $cache = ['bytes'=>0,'files'=>0];
         $layers = [];
+        if (is_link($directory)) {
+            $this->warnings[] = 'Cache-Verknüpfung übersprungen: ' . $directory;
+            return ['cache'=>$cache + $this->emptyTiming(),'layers'=>[],'levels'=>[]];
+        }
         foreach ($this->entries($directory) as $entry) {
+            if ($overworld && $entry->isDir() && in_array($entry->getFilename(), [DimensionResolver::NETHER, DimensionResolver::END], true)) continue;
             $stat = $entry->isDir() ? $this->size($entry->getPathname()) : $this->file($entry->getPathname());
             $key = $entry->isDir() ? $entry->getFilename() : '(Dateien im Hauptordner)';
             $layers[$key] ??= ['bytes'=>0,'files'=>0];
             foreach (['bytes','files'] as $field) { $layers[$key][$field] += $stat[$field]; $cache[$field] += $stat[$field]; }
         }
         $levels = [];
-        $source = null;
-        if ($path !== null) {
-            try { $source = $this->regionScanner->scan($path); }
-            catch (RuntimeException $e) { $this->warnings[] = $name . ": Aktualitätsprüfung: " . $e->getMessage(); }
-        }
         foreach (["world_surface","surface","relief","map_data"] as $type) $layers[$type] ??= ["bytes"=>0,"files"=>0];
         $timing = $this->emptyTiming();
         foreach ($layers as $type => &$stat) {
@@ -98,7 +120,7 @@ class StorageInventory
         }
         $cache += $timing;
         ksort($levels, SORT_NUMERIC); ksort($layers);
-        return ['id'=>$id,'name'=>$name,'path'=>$path,'source'=>$path === null ? ['bytes'=>0,'files'=>0] : $this->size($path), 'cache'=>$cache,'layers'=>$layers,'levels'=>$levels,'waypoints'=>$this->waypoints($waypointRoot . '/' . $id . '.json')];
+        return ['cache'=>$cache,'layers'=>$layers,'levels'=>$levels];
     }
 
     private function emptyTiming(): array

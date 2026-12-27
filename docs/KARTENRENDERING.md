@@ -1,7 +1,7 @@
 # Karten- und Höhenrendering
 
 Minecraft-Regionen umfassen 512 × 512 Blöcke bzw. 32 × 32 Chunks.
-Der Explorer verarbeitet gespeicherte Chunks der Overworld und stellt
+Der Explorer verarbeitet gespeicherte Chunks der Oberwelt und des Nethers und stellt
 Informationen in mehreren Kartenlayern dar.
 
 ## Kartenarten
@@ -53,3 +53,14 @@ Ein früherer Entwicklungsstand benötigte für neun Oberflächenregionen
 10,459 Sekunden; der direkt folgende Cache-Lauf 0,012 Sekunden. Das sind
 historische Einzelmessungen und keine allgemeine Leistungszusage.
 Hardware, Weltgröße und Cache-Zustand beeinflussen die Laufzeit.
+
+## Nether und 3D (experimentell)
+
+- Nether-Karte: horizontale Schnitte Y 0–255; bei fehlenden Sektionen bleiben Daten unbekannt. Das natürliche Netherdach liegt ungefähr bei Y 127. Blocklegende, Erzfilter und sichtbare Regionen werden bedarfsgerecht geladen.
+- 3D-Höhenbereich: Oberwelt −64 bis 319, Nether 0 bis 255. Untere und obere Schnitthöhe sind unabhängig einstellbar. Nether-Höhenprofile sind Anhaltspunkte, keine garantierten Fundschichten.
+- Bereichsauswahl 1 × 1 bis 7 × 7 Chunks (16 × 16 bis 112 × 112 Blöcke). 7 × 7 ist experimentell; bei zu vielen Flächen Bereich oder Höhe verkleinern.
+- Blockzustände werden berücksichtigt, Treppen und Halbblöcke vereinfacht modelliert. Andere Blöcke können als Würfel erscheinen; es gibt keine Kollisionsprüfung, keine Spiellogik und keine originalgetreue Modellreproduktion.
+- Die Karte und der 3D-Viewer können direkt auf die zugehörigen Chunk-Koordinaten wechseln.
+- Oberwelt ↔ Nether: X/Z werden relativ zur Chunk-Mitte um Faktor 8 umgerechnet, mit Abrundung auch für negative Werte. Y wird nicht umgerechnet. Das ist keine Suche nach realen Portalen.
+- Der Spieler-Sprung nutzt die zuletzt gespeicherte Position. Bei einer Oberwelt-Projektion wird nur X/Z in den Nether übertragen und die Kartenhöhe beibehalten.
+- Das Ende und Nether-Wegpunkte sind noch nicht Teil der grafischen Explorer-Funktionen.

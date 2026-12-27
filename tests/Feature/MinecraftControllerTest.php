@@ -125,7 +125,7 @@ class MinecraftControllerTest extends TestCase
     public function test_valid_underground_request_returns_public_data_only(): void
     {
         $cache = $this->createMock(UndergroundMapCache::class);
-        $cache->expects($this->once())->method('get')->with($this->worldPath, $this->regionPath, -54)
+        $cache->expects($this->once())->method('get')->with($this->worldPath, str_replace('\\','/',$this->regionPath), -54)
             ->willReturn(['y'=>-54,'from_cache'=>true,'output_path'=>'private-test-path','errors'=>['private-test-error']]);
         $this->app->instance(UndergroundMapCache::class, $cache);
         $response = $this->postJson('/world-underground', $this->undergroundInput())->assertOk()->assertJsonPath('y', -54)->assertJsonPath('from_cache', true);

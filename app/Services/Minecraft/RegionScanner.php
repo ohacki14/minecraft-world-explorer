@@ -8,31 +8,14 @@ use RuntimeException;
 class RegionScanner
 {
     public function __construct(
-        private readonly RegionReader $regionReader
+        private readonly RegionReader $regionReader,
+        private readonly DimensionResolver $dimensions
     ) {
     }
 
-    public function scan(string $worldPath): array
+    public function scan(string $worldPath, string $dimension = DimensionResolver::OVERWORLD): array
     {
-        $possiblePaths = [
-            $worldPath . '/dimensions/minecraft/overworld/region',
-            $worldPath . '/region',
-        ];
-
-        $regionPath = null;
-
-        foreach ($possiblePaths as $path) {
-            if (is_dir($path)) {
-                $regionPath = $path;
-                break;
-            }
-        }
-
-        if ($regionPath === null) {
-            throw new RuntimeException(
-                'Kein Region-Verzeichnis gefunden.'
-            );
-        }
+        $regionPath = $this->dimensions->regionPath($worldPath, $dimension);
 
         $regions = [];
         $errors = [];
@@ -76,6 +59,7 @@ class RegionScanner
         );
 
         return [
+            'dimension' => $dimension,
             'region_path' => str_replace('\\', '/', $regionPath),
 
             'region_count' => count($regions),

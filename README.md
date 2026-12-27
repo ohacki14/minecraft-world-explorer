@@ -4,7 +4,7 @@ Ein kostenloser, lokal betriebener Karten- und Welt-Explorer für Minecraft Java
 Er liest bereits gespeicherte Weltbereiche aus und stellt sie interaktiv im Browser dar –
 von der Landschaft bis zu einzelnen Höhenebenen unter Tage.
 
-**Version 0.5.0** · MIT-Lizenz · Laravel / PHP · Deutsch
+**Version 0.6.0 – Nether Update** · MIT-Lizenz · Laravel / PHP · Deutsch
 
 ## Was kann der Explorer?
 
@@ -13,13 +13,30 @@ von der Landschaft bis zu einzelnen Höhenebenen unter Tage.
 - Koordinaten, Oberflächenhöhe und Biom gespeicherter Blöcke abrufen.
 - Unterirdische Strukturen wie Minenschächte oder Prüfungskammern auf einer gewählten Y-Ebene erkunden.
 - Die zuletzt gespeicherte Spielerposition in der Overworld anzeigen, sofern verfügbar.
-- Eigene Wegpunkte mit Kategorien, Farben und Beschreibungen verwalten.
+- Oberwelt und Nether getrennt erkunden; gespeicherte Dimensionen werden automatisch erkannt.
+- Im Nether horizontale Höhenschnitte (Y 0–255) mit Blocklegende und Filtern betrachten.
+- Oberwelt und Nether in einem experimentellen 3D-Explorer mit 1 × 1 bis 7 × 7 Chunks betrachten, inklusive Freiflug und Höhenschnitten.
+- Zwischen 2D-Karte und 3D-Ansicht wechseln; beim Dimensionswechsel Koordinaten optional umrechnen und zuletzt betrachtete Bereiche im Browser merken.
+- Im Nether zur gespeicherten Spielerposition oder zur umgerechneten Oberweltposition springen.
+- Eigene Wegpunkte mit Kategorien, Farben und Beschreibungen verwalten (derzeit Oberwelt).
 - Wegpunkte als ZIP sichern und nach einer Vorschau wiederherstellen.
 - Kartendaten effizient cachen und ausgewählte Cache-Bereiche über die Speicherverwaltung bereinigen.
 
 Die Karten entstehen aus den lokalen Weltdateien; externe Kartenkacheldienste oder
 CDNs sind für die Kartenanzeige nicht erforderlich. Der Explorer erzeugt keine neuen
 Minecraft-Chunks und verändert keine Minecraft-Weltdateien.
+
+## Neu in 0.6.0: Nether und 3D
+
+In der Weltenübersicht erscheinen verfügbare Dimensionen. Die Nether-Karte
+zeigt eine horizontale Blockebene, nicht das undurchsichtige Netherdach.
+Der 3D-Explorer rekonstruiert gespeicherte Chunks mit Blockfarben,
+vereinfachten Formen für Treppen und Halbblöcke sowie optionalen lokalen
+Ressourcenpaket-Texturen. Er ist ein Betrachter, keine Spielsimulation.
+
+Für räumlich passende Nether- und Oberweltkoordinaten gilt näherungsweise
+8:1; echte Portalverbindungen werden nicht ermittelt. Es gibt keine
+Höhenumrechnung. Das Ende wird erkannt, ist aber noch nicht als Karte oder 3D-Ansicht verfügbar.
 
 ## Screenshots – Entdeckungen unter Tage
 
@@ -56,7 +73,7 @@ MINECRAFT_SAVES_PATH="C:/Users/<Windows-Benutzer>/AppData/Roaming/.minecraft/sav
 ```
 
 Die Anwendung kann ohne Node.js-Build gestartet werden; die verwendeten
-Bootstrap-, Bootstrap-Icons- und Leaflet-Dateien sind bereits enthalten.
+Bootstrap-, Bootstrap-Icons-, Leaflet- und Three.js-Dateien sind bereits enthalten. Für die 3D-Ansicht ist ein WebGL-fähiger Browser erforderlich.
 
 ## Betrieb und Datenschutz
 
@@ -78,6 +95,7 @@ Eigene Wegpunkte werden separat unter `storage/app/minecraft/waypoints/` gespeic
 | Bootstrap | 5.3.8 |
 | Bootstrap Icons | 1.13.1 |
 | Leaflet | 1.9.4 |
+| Three.js | 0.180.0 (r180) |
 | Datenhaltung | Lokale Dateien; keine Datenbank erforderlich |
 
 ## Dokumentation
@@ -96,9 +114,10 @@ Eigene Wegpunkte werden separat unter `storage/app/minecraft/waypoints/` gespeic
 php artisan test
 ```
 
-Der Stand 0.5.0 wurde in der Windows-/XAMPP-Entwicklungsumgebung mit
-49 erfolgreichen Tests und 230 Assertions geprüft. Eine vollständige
-Kompatibilitätsprüfung aller Minecraft-Versionen und Plattformen ist noch nicht erfolgt.
+Der Release-Stand 0.6.0 wurde in einer Windows-/PHP-8.2-Arbeitskopie mit
+77 erfolgreichen PHP-Tests und 429 Assertions sowie sechs optionalen
+JavaScript-Testdateien geprüft. Eine vollständige Kompatibilitätsprüfung
+aller Minecraft-Versionen, Browser und Plattformen ist nicht erfolgt.
 
 ## Feedback und Mitwirkung
 
@@ -122,4 +141,4 @@ Dieses Projekt ist ein unabhängiges, inoffizielles Werkzeug für Minecraft Java
 Es ist nicht mit Mojang oder Microsoft verbunden, wird von diesen nicht unterstützt
 und enthält keine Minecraft-Weltdateien.
 
-*Dokumentationsstand: 18. Dezember 2026.*
+*Dokumentationsstand: 27. Dezember 2026.*

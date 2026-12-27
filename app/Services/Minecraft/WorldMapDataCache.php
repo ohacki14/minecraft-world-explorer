@@ -19,6 +19,9 @@ class WorldMapDataCache
     {
         $start = microtime(true);
         $statistics ??= $this->regionScanner->scan($worldPath);
+        if (($statistics['dimension'] ?? DimensionResolver::OVERWORLD) !== DimensionResolver::OVERWORLD) {
+            throw new RuntimeException('Kartencache unterstützt derzeit nur die Oberwelt.');
+        }
         $directory = $this->cache->directory($worldPath, 'MAP_DATA');
         $regions = $errors = $pending = [];
         $rendered = $cached = $missing = $stale = 0;
@@ -30,6 +33,7 @@ class WorldMapDataCache
             $base = pathinfo($filename, PATHINFO_FILENAME);
             $manifestPath = $directory . '/' . $base . '.json';
             try {
+                $this->cache->assertRegionDimension($worldPath, $path);
                 $signature = $this->cache->signature($path, 'MAP_DATA');
                 $entry = $this->inspect($manifestPath, $base);
                 $current = $entry !== null && ($entry['signature'] ?? null) === $signature;
@@ -56,7 +60,7 @@ class WorldMapDataCache
                     'filename' => $filename,
                     'region_x' => $region['region_x'],
                     'region_z' => $region['region_z'],
-                    'data_url' => asset('maps/cache/' . $this->cache->worldId($worldPath) . '/map_data/' . $entry['payload']),
+                    'data_url' => asset($this->cache->relativeDirectory($worldPath, 'MAP_DATA') . '/' . $entry['payload']),
                     'palette' => $result['palette'],
                     'biome_counts' => $result['biome_counts'] ?? [],
                     'missing_biomes' => $result['missing_biomes'] ?? 0,
